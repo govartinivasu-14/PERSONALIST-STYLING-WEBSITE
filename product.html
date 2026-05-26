@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Details | Fashion Store</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Icons -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Inter',sans-serif;
+}
+
+body{
+  background:#f1f3f6;
+  color:#111;
+  padding-top:80px;
+}
+
+/* ===== HEADER ===== */
+header{
+  position:fixed;
+  top:0;
+  width:100%;
+  background:#131921;
+  padding:14px 40px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  color:white;
+  z-index:100;
+}
+
+.logo{
+  font-size:1.3rem;
+  font-weight:800;
+  color:#facc15;
+  letter-spacing:3px;
+}
+
+nav{
+  display:flex;
+  gap:14px;
+}
+
+nav button{
+  padding:10px 18px;
+  border-radius:6px;
+  border:none;
+  background:#232f3e;
+  color:white;
+  cursor:pointer;
+  font-weight:500;
+  transition:.3s;
+}
+
+nav button:hover{
+  background:#facc15;
+  color:black;
+}
+
+/* ===== PRODUCT CONTAINER ===== */
+.container{
+  max-width:1050px;
+  margin:auto;
+  background:white;
+  border-radius:18px;
+  padding:35px;
+  display:grid;
+  grid-template-columns:1fr 1.2fr;
+  gap:40px;
+  box-shadow:0 15px 35px rgba(0,0,0,.15);
+}
+
+/* IMAGE */
+.image-box img{
+  width:100%;
+  height:420px;
+  object-fit:cover;
+  border-radius:14px;
+  border:1px solid #ddd;
+}
+
+/* DETAILS */
+.details h2{
+  font-size:1.9rem;
+  font-weight:600;
+}
+
+.price{
+  color:#b12704;
+  font-size:1.6rem;
+  font-weight:700;
+  margin:14px 0;
+}
+
+.details p{
+  font-size:.95rem;
+  color:#444;
+  line-height:1.6;
+}
+
+/* SIZE */
+.sizes{
+  margin-top:26px;
+}
+
+.sizes span{
+  display:block;
+  font-weight:600;
+  margin-bottom:10px;
+}
+
+.size-options button{
+  padding:10px 18px;
+  margin-right:10px;
+  border-radius:6px;
+  border:1px solid #ccc;
+  background:white;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.size-options button:hover,
+.size-options button.active{
+  border-color:#2874f0;
+  background:#e6f0ff;
+}
+
+/* QUANTITY */
+.quantity{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  margin:24px 0;
+}
+
+.quantity button{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  border:1px solid #ccc;
+  background:white;
+  cursor:pointer;
+  font-size:1.1rem;
+}
+
+.quantity button:hover{
+  background:#2874f0;
+  color:white;
+}
+
+/* ACTIONS */
+.actions{
+  display:flex;
+  gap:16px;
+  margin-top:28px;
+}
+
+.actions button{
+  flex:1;
+  padding:15px;
+  border-radius:6px;
+  border:none;
+  font-size:1rem;
+  font-weight:700;
+  cursor:pointer;
+}
+
+/* ADD TO CART */
+.add-btn{
+  background:#ffd814;
+  color:#111;
+}
+
+.add-btn:hover{
+  background:#f7ca00;
+}
+
+/* CONTINUE */
+.continue-btn{
+  background:#2874f0;
+  color:white;
+}
+
+.continue-btn:hover{
+  background:#1f5ed6;
+}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  .container{
+    grid-template-columns:1fr;
+  }
+
+  header{
+    padding:14px 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">WEARIFY</div>
+  <nav>
+    <button onclick="goHome()"><i class="fa-solid fa-house"></i> Home</button>
+    <button onclick="goShop()"><i class="fa-solid fa-bag-shopping"></i> Products</button>
+    <button onclick="goCart()"><i class="fa-solid fa-cart-shopping"></i> Cart</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <div class="image-box">
+    <img id="img">
+  </div>
+
+  <div class="details">
+    <h2 id="name"></h2>
+    <div class="price" id="price"></div>
+    <p id="material"></p>
+
+    <p style="margin-top:16px;">
+      Designed for modern lifestyles with premium materials and precision tailoring.
+    </p>
+
+    <div class="sizes">
+      <span>Select Size</span>
+      <div class="size-options">
+        <button onclick="selectSize(this)">S</button>
+        <button onclick="selectSize(this)">M</button>
+        <button onclick="selectSize(this)">L</button>
+        <button onclick="selectSize(this)">XL</button>
+      </div>
+    </div>
+
+    <div class="quantity">
+      <button onclick="changeQty(-1)">−</button>
+      <span id="qty">1</span>
+      <button onclick="changeQty(1)">+</button>
+    </div>
+
+    <div class="actions">
+      <button class="add-btn" onclick="addToCart()">
+        <i class="fa-solid fa-cart-plus"></i> Add to Cart
+      </button>
+      <button class="continue-btn" onclick="goShop()">
+        <i class="fa-solid fa-arrow-left"></i> Continue Shopping
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const product = JSON.parse(localStorage.getItem("selectedProduct"));
+let qty = 1;
+let selectedSize = "";
+
+if(!product){
+  window.location.href = "shop.html";
+}
+
+img.src = product.img;
+name.textContent = product.name;
+material.textContent = "Material: " + product.material;
+price.textContent = "₹" + product.price;
+
+function selectSize(btn){
+  document.querySelectorAll(".size-options button")
+    .forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  selectedSize = btn.textContent;
+}
+
+function changeQty(val){
+  qty += val;
+  if(qty < 1) qty = 1;
+  document.getElementById("qty").textContent = qty;
+}
+
+function addToCart(){
+  if(!selectedSize){
+    alert("Please select a size");
+    return;
+  }
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  cart.push({
+    name: product.name,
+    price: product.price,
+    img: product.img,
+    material: product.material,
+    size: selectedSize,
+    qty: qty
+  });
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+  alert("Product added to cart successfully!");
+}
+
+function goHome(){ window.location.href="index.html"; }
+function goShop(){ window.location.href="shop.html"; }
+function goCart(){ window.location.href="cart.html"; }
+</script>
+
+</body>
+</html>

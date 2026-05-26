@@ -1,0 +1,10 @@
+{
+  "name": "mini-projectt-static-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static website",
+  "scripts": {
+    "start": "npx http-server . -p 3000 -c-1",
+    "dev": "npx http-server . -p 3000 -c-1"
+  }
+}

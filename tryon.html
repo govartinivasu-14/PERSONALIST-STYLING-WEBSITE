@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Wearify | Virtual Try-On</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  min-height:100vh;
+  background:radial-gradient(circle at top,#7c3aed,#020617);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:white;
+}
+
+/* ===== MAIN ===== */
+.container{
+  width:100%;
+  max-width:1200px;
+  background:rgba(2,6,23,.92);
+  border-radius:30px;
+  padding:30px;
+  box-shadow:0 60px 150px rgba(0,0,0,.9);
+  backdrop-filter:blur(14px);
+}
+
+/* ===== HEADER ===== */
+header{
+  text-align:center;
+  margin-bottom:25px;
+}
+
+header h1{
+  font-size:2.5rem;
+  background:linear-gradient(90deg,#facc15,#22d3ee,#a855f7);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+header p{
+  color:#c7d2fe;
+  margin-top:6px;
+}
+
+/* ===== TRY ON AREA ===== */
+.tryon{
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:25px;
+}
+
+/* ===== CAMERA ===== */
+.camera-box{
+  position:relative;
+  border-radius:28px;
+  overflow:hidden;
+  background:#020617;
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:inset 0 0 50px rgba(99,102,241,.35);
+  transform:perspective(900px) rotateY(-5deg);
+}
+
+video{
+  width:100%;
+  height:460px;
+  object-fit:cover;
+}
+
+.dress{
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translateX(-50%);
+  pointer-events:none;
+  transition:.15s ease;
+}
+
+/* ===== SIDE PANEL ===== */
+.panel{
+  background:linear-gradient(135deg,#020617,#020617dd);
+  border-radius:28px;
+  padding:28px;
+  border:1px solid rgba(255,255,255,.08);
+  transform:perspective(900px) rotateY(5deg);
+}
+
+.panel h2{
+  color:#facc15;
+  margin-bottom:12px;
+}
+
+.panel img{
+  width:100%;
+  border-radius:20px;
+  margin:15px 0;
+  box-shadow:0 20px 40px rgba(0,0,0,.6);
+}
+
+/* ===== CONTROLS ===== */
+.controls{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  margin-top:15px;
+}
+
+label,button{
+  padding:14px 22px;
+  border-radius:40px;
+  font-weight:600;
+  border:none;
+  cursor:pointer;
+  background:linear-gradient(135deg,#22d3ee,#6366f1);
+  color:#020617;
+  box-shadow:0 15px 35px rgba(99,102,241,.6);
+  transition:.3s;
+}
+
+label:hover,button:hover{
+  transform:translateY(-4px) scale(1.05);
+}
+
+input{display:none}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  .tryon{
+    grid-template-columns:1fr;
+  }
+  video{height:360px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <h1>👗 Virtual Try-On</h1>
+  <p>Upload your photo & preview the selected outfit instantly</p>
+</header>
+
+<div class="tryon">
+
+  <!-- CAMERA -->
+  <div class="camera-box">
+    <video id="video" autoplay muted playsinline></video>
+    <img id="dress" class="dress">
+  </div>
+
+  <!-- PANEL -->
+  <div class="panel">
+    <h2>Selected Outfit</h2>
+    <img id="productPreview">
+
+    <div class="controls">
+      <label>
+        📷 Upload Your Photo
+        <input type="file" accept="image/*" onchange="uploadUserImage(event)">
+      </label>
+      <button onclick="location.reload()">🔄 Reset</button>
+      <button onclick="location.href='shop.html'">⬅ Back to Shop</button>
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+/* ===== LOAD SELECTED PRODUCT ===== */
+const product = localStorage.getItem("selectedProduct");
+if(!product){
+  alert("Please select a product first!");
+  location.href="shop.html";
+}
+
+document.getElementById("dress").src = product;
+document.getElementById("productPreview").src = product;
+
+/* ===== POSE ===== */
+const pose = new Pose({
+  locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`
+});
+
+pose.setOptions({
+  modelComplexity: 1,
+  smoothLandmarks: true,
+  minDetectionConfidence: 0.6,
+  minTrackingConfidence: 0.6
+});
+
+pose.onResults(res=>{
+  if(!res.poseLandmarks) return;
+
+  const ls = res.poseLandmarks[11];
+  const rs = res.poseLandmarks[12];
+
+  const centerX = (ls.x + rs.x) / 2;
+  const width = Math.abs(ls.x - rs.x) * video.offsetWidth * 1.5;
+
+  dress.style.width = width + "px";
+  dress.style.left = centerX * video.offsetWidth + "px";
+  dress.style.top = (ls.y * video.offsetHeight) + "px";
+});
+
+/* ===== CAMERA ===== */
+const video = document.getElementById("video");
+const camera = new Camera(video,{
+  onFrame: async ()=> await pose.send({image:video}),
+  width:640,height:480
+});
+camera.start();
+
+/* ===== IMAGE UPLOAD ===== */
+function uploadUserImage(e){
+  const file = e.target.files[0];
+  if(!file) return;
+
+  const img = new Image();
+  img.onload = ()=>{
+    video.pause();
+    video.style.display="none";
+
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = img.height;
+    canvas.style.width="100%";
+    canvas.style.borderRadius="28px";
+
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img,0,0);
+
+    document.querySelector(".camera-box").prepend(canvas);
+  }
+  img.src = URL.createObjectURL(file);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:white;
+}
+
+.card{
+  background:rgba(255,255,255,0.12);
+  backdrop-filter:blur(18px);
+  border-radius:30px;
+  padding:40px;
+  width:90%;
+  max-width:420px;
+  box-shadow:0 25px 40px rgba(0,0,0,0.4);
+}
+
+h2{
+  text-align:center;
+  margin-bottom:25px;
+  letter-spacing:2px;
+}
+
+label{
+  font-size:.85rem;
+  color:#ddd;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  margin:6px 0 14px;
+}
+
+input:focus{
+  outline:none;
+  box-shadow:0 0 0 2px gold;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  border-radius:25px;
+  border:none;
+  background:linear-gradient(135deg,gold,orange);
+  font-weight:600;
+  cursor:pointer;
+  margin-top:10px;
+}
+
+button:hover{
+  transform:scale(1.03);
+}
+
+.back{
+  background:rgba(255,255,255,0.2);
+  color:white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>My Profile</h2>
+
+  <!-- USERNAME -->
+  <label>Username</label>
+  <input type="text" id="name">
+
+  <!-- EMAIL -->
+  <label>Email</label>
+  <input type="email" id="email">
+
+  <!-- PASSWORD -->
+  <label>Current Password</label>
+  <input type="password" id="oldPass" placeholder="Enter current password">
+
+  <label>New Password</label>
+  <input type="password" id="newPass" placeholder="New password">
+
+  <label>Confirm New Password</label>
+  <input type="password" id="confirmPass" placeholder="Confirm password">
+
+  <button onclick="saveProfile()">Save Changes</button>
+  <button class="back" onclick="goHome()">Back</button>
+</div>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+
+if(!user){
+  window.location.href="login.html";
+}
+
+// Load existing data
+document.getElementById("name").value = user.name;
+document.getElementById("email").value = user.email;
+
+function saveProfile(){
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const oldPass = document.getElementById("oldPass").value;
+  const newPass = document.getElementById("newPass").value;
+  const confirmPass = document.getElementById("confirmPass").value;
+
+  if(name === "" || email === ""){
+    alert("Name and Email cannot be empty");
+    return;
+  }
+
+  // PASSWORD CHANGE LOGIC
+  if(oldPass || newPass || confirmPass){
+    if(oldPass !== user.password){
+      alert("Current password is incorrect");
+      return;
+    }
+    if(newPass.length < 6){
+      alert("New password must be at least 6 characters");
+      return;
+    }
+    if(newPass !== confirmPass){
+      alert("Passwords do not match");
+      return;
+    }
+    user.password = newPass;
+  }
+
+  user.name = name;
+  user.email = email;
+
+  localStorage.setItem("user", JSON.stringify(user));
+  alert("Profile Updated Successfully!");
+  window.location.href="index.html";
+}
+
+function goHome(){
+  window.location.href="index.html";
+}
+</script>
+
+</body>
+</html>
